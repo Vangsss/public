@@ -38,9 +38,9 @@ Only approved sounds enter `brain/sfx/approved.json`.
 | `brain/plugins.md` | vetted tools and when to use them |
 | `templates/` | reusable video recipes |
 | `projects/` | your projects (media gitignored) |
-| `library/` | audio files (gitignored, local only) |
+| `library/` | audio files (the shipped set is versioned; sounds you add stay local) |
 
-Media never goes to git: footage, renders and audio stay local; only metadata, code and the brain are versioned.
+Your media never goes to git: footage, renders and sounds you add stay local.
 
 ## Studio (the brain in one app)
 ```bash
@@ -51,6 +51,10 @@ Projects run step by step: **Run agent** -> the agent proposes and stops -> you 
 The agent needs the `claude` command signed in (`claude`, then `/login`).
 
 ## What is not included
-No projects, footage, audio or learned preferences: those start empty and fill up as you work.
+No projects, footage or learned preferences: those start empty and fill up as you work.
+
+## Sounds
+4,230 sounds ship in `library/sfx/` (about 1.1 GB), all MIT, CC0 or CC BY 4.0. They start unreviewed: approve the ones you like in Studio,
+and only those are used in edits. Packs whose licence forbids re-sharing (Adobe, Ovani, Sonniss) are not included; `brain/sfx/sources.md` says where to get them.
 Add sounds with `python -m engine.sfx_ingest --source <label> --from <folder> --licence "<licence>"`.
 Third-party material: see `NOTICE.md`.

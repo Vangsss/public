@@ -1,6 +1,7 @@
 # SFX sources & licences
 
-Audio files live in `library/sfx/` (gitignored — never pushed). Only metadata is versioned.
+The sources marked "yes" or "with credit" below ship in `library/sfx/`. The others are not included: get them yourself.
+Sounds you add stay local (gitignored).
 Status flow: inbox (pending) → review UI → approved (`brain/sfx/approved.json`) or rejected (`library/sfx/rejected/`).
 
 | source label | what | licence | redistribute? | AI training? |
