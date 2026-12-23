@@ -1,0 +1,18 @@
+[
+ {"id":"reverse-swell-chord","want":"a slow reverse swell rising into a soft chord","args":["--dur","2","--space","0.8","--width","0.8"],"matches":"3.6s and 25.1s: ~1.9s attack, cut at peak"},
+ {"id":"lush-pad-dminor","want":"a lush sustained synth pad chord","args":["--dur","8","--pitch","D3","--space","0.9","--width","0.9","--ring","0.6"],"matches":"12.9-22s and 29.9-38s held harmonic beds, 2-3s fade-in"},
+ {"id":"sub-glide-up","want":"a deep sub bass tone gliding up in pitch","args":["--dur","3","--pitch","D2"],"matches":"0-3.4s: sub fundamental rises ~64->100 Hz (+7 st)"},
+ {"id":"tonal-sweep-down","want":"a tonal whoosh sweeping down through a chord","args":["--dur","1.5","--space","0.6","--motion","0.7"],"matches":"V-shaped filter sweeps at 5.9, 8.8, 11.3, 26.5s"},
+ {"id":"pluck-arp-fast","want":"a quick bright synth pluck arpeggio, six notes","args":["--dur","0.8","--bright","0.5","--space","0.5"],"matches":"24.3-25.0s: ~80-130 ms plucks in a run"},
+ {"id":"felt-piano-ringout","want":"a warm felt piano chord ringing out","args":["--voice","felt_piano","--dur","4","--pitch","D4","--space","0.8","--ring","1"],"matches":"40.2-44s: D major chord, 2.5s+ ring-out, highs fade first"},
+ {"id":"bell-chord-swell","want":"a shimmering bell chord swelling in","args":["--dur","3","--space","0.9","--bright","0.4","--width","0.8"],"matches":"bright harmonic stacks up to 8 kHz"},
+ {"id":"guitar-harmonic-verb","want":"a dreamy guitar harmonic with a long reverb tail","args":["--voice","nylon_guitar","--dur","3","--space","1","--ring","0.8"],"matches":"dreamy guitar layer"},
+ {"id":"reverse-bell-to-pluck","want":"a reversed bell swell into a pluck hit","args":["--dur","1.5","--space","0.7"],"matches":"swell-then-transient pattern at 22.4 and 28.5s"},
+ {"id":"celesta-sparkle-tail","want":"a celesta sparkle with a long tail","args":["--voice","celesta","--dur","2.5","--space","0.9","--ring","0.8"],"matches":"high shimmer layer"},
+ {"id":"chord-whoosh-tail","want":"a soft whoosh that ends on a sustained chord","args":["--dur","2.5","--space","0.8","--width","0.8"],"matches":"transition into held chord (28.5 -> 29.9s)"},
+ {"id":"glass-pluck-delay","want":"a glassy synth pluck with echoes","args":["--dur","1.5","--bright","0.6","--space","0.6"],"matches":"short bright plucks 22.4-23s"},
+ {"id":"string-swell","want":"a warm string swell","args":["--dur","3","--space","0.8","--width","0.9"],"matches":"slow-attack swells 8.8 and 11.3s (0.9-1.6s attack)"},
+ {"id":"music-box-verb","want":"a music box melody in a big reverb","args":["--voice","music_box","--dur","3","--space","1"],"matches":"playful top-line"},
+ {"id":"tonal-riser-lush","want":"a lush tonal riser with the pitch going up","args":["--dur","4","--space","0.8","--width","0.8","--energy","0.5"],"matches":"12.9s: +9.8 st upward movement over 2s attack"},
+ {"id":"tonal-impact-shimmer","want":"a deep chord hit with a shimmering tail","args":["--dur","3","--space","0.9","--size","0.7"],"matches":"0s and 23s: hits at -1 dBFS with 3s tails"}
+]

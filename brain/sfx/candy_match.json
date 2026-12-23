@@ -1,0 +1,146 @@
+[
+ {
+  "id": "reverse-swell-chord",
+  "takes": 3,
+  "heard_as": "reverse-swell-chord_1.wav: rise/reverse (1.96 s, peak at 1.86 s, -14 LUFS, clean) [reverse swell]",
+  "duration_s": 2.06,
+  "onset_s": 0.39,
+  "tail_s": 0.12,
+  "brightness_hz": 3011.67
+ },
+ {
+  "id": "lush-pad-dminor",
+  "takes": 3,
+  "heard_as": "lush-pad-dminor_1.wav: pad/warm (12.61 s, peak at 0.60 s, D3, -18 LUFS, clean) [synth pad]",
+  "duration_s": 12.61,
+  "onset_s": 0.05,
+  "tail_s": 3.11,
+  "brightness_hz": 516.0
+ },
+ {
+  "id": "sub-glide-up",
+  "takes": 3,
+  "heard_as": "sub-glide-up_1.wav: note/sub_bass (3.13 s, peak at 0.01 s, D2, -14 LUFS, clean) [sub bass, tone]",
+  "duration_s": 3.13,
+  "onset_s": 0.0,
+  "tail_s": 0.11,
+  "brightness_hz": 101.67
+ },
+ {
+  "id": "tonal-sweep-down",
+  "takes": 3,
+  "heard_as": "tonal-sweep-down_1.wav: fall/air (1.96 s, peak at 0.05 s, -14 LUFS, clean) [whoosh, sweeping down]",
+  "duration_s": 1.88,
+  "onset_s": 0.0,
+  "tail_s": 0.58,
+  "brightness_hz": 3416.33
+ },
+ {
+  "id": "pluck-arp-fast",
+  "takes": 3,
+  "heard_as": "pluck-arp-fast_1.wav: note/soft_pluck (1.41 s, peak at 0.00 s, C5, -14 LUFS, clean) [soft pluck, notes]",
+  "duration_s": 1.4,
+  "onset_s": 0.0,
+  "tail_s": 1.09,
+  "brightness_hz": 1140.0
+ },
+ {
+  "id": "felt-piano-ringout",
+  "takes": 3,
+  "heard_as": "felt-piano-ringout_1.wav: note/felt_piano (4.03 s, peak at 0.10 s, D4, -14 LUFS, clean) [felt piano]",
+  "duration_s": 4.04,
+  "onset_s": 0.0,
+  "tail_s": 1.38,
+  "brightness_hz": 1012.33
+ },
+ {
+  "id": "bell-chord-swell",
+  "takes": 3,
+  "heard_as": "bell-chord-swell_1.wav: sparkle/magic (3.00 s, peak at 1.60 s, -24 LUFS, clean) [shimmering, bell]",
+  "duration_s": 3.0,
+  "onset_s": 0.0,
+  "tail_s": 0.12,
+  "brightness_hz": 5141.33
+ },
+ {
+  "id": "guitar-harmonic-verb",
+  "takes": 3,
+  "heard_as": "guitar-harmonic-verb_1.wav: note/nylon_guitar (3.36 s, peak at 0.02 s, A3, -14 LUFS, clean) [nylon guitar]",
+  "duration_s": 3.36,
+  "onset_s": 0.0,
+  "tail_s": 1.2,
+  "brightness_hz": 855.0
+ },
+ {
+  "id": "reverse-bell-to-pluck",
+  "takes": 3,
+  "heard_as": "reverse-bell-to-pluck_1.wav: rise/reverse (1.46 s, peak at 1.34 s, -14 LUFS, clean) [reversed, swell]",
+  "duration_s": 1.55,
+  "onset_s": 0.26,
+  "tail_s": 0.11,
+  "brightness_hz": 3132.0
+ },
+ {
+  "id": "celesta-sparkle-tail",
+  "takes": 3,
+  "heard_as": "celesta-sparkle-tail_1.wav: sparkle/magic (2.50 s, peak at 1.06 s, -25 LUFS, clean) [sparkle]",
+  "duration_s": 2.5,
+  "onset_s": 0.0,
+  "tail_s": 0.1,
+  "brightness_hz": 4821.67
+ },
+ {
+  "id": "chord-whoosh-tail",
+  "takes": 3,
+  "heard_as": "chord-whoosh-tail_1.wav: whoosh/soft (1.90 s, peak at 1.17 s, -14 LUFS, clean) [whoosh, soft]",
+  "duration_s": 1.62,
+  "onset_s": 0.3,
+  "tail_s": 0.34,
+  "brightness_hz": 2362.0
+ },
+ {
+  "id": "glass-pluck-delay",
+  "takes": 3,
+  "heard_as": "glass-pluck-delay_1.wav: note/soft_pluck (1.69 s, peak at 0.00 s, C5, -14 LUFS, clean) [soft pluck]",
+  "duration_s": 1.6,
+  "onset_s": 0.0,
+  "tail_s": 1.22,
+  "brightness_hz": 914.33
+ },
+ {
+  "id": "string-swell",
+  "takes": 3,
+  "heard_as": "string-swell_1.wav: rise/air (2.92 s, peak at 2.80 s, -14 LUFS, clean) [swell]",
+  "duration_s": 3.02,
+  "onset_s": 0.72,
+  "tail_s": 0.12,
+  "brightness_hz": 2606.33
+ },
+ {
+  "id": "music-box-verb",
+  "takes": 3,
+  "heard_as": "music-box-verb_1.wav: note/music_box (2.12 s, peak at 0.01 s, C6, -14 LUFS, clean) [music box]",
+  "duration_s": 2.13,
+  "onset_s": 0.0,
+  "tail_s": 1.34,
+  "brightness_hz": 1706.67
+ },
+ {
+  "id": "tonal-riser-lush",
+  "takes": 3,
+  "heard_as": "tonal-riser-lush_1.wav: rise/air (3.85 s, peak at 3.73 s, -14 LUFS, clean) [riser]",
+  "duration_s": 3.98,
+  "onset_s": 1.14,
+  "tail_s": 0.14,
+  "brightness_hz": 2737.67
+ },
+ {
+  "id": "tonal-impact-shimmer",
+  "takes": 3,
+  "heard_as": "tonal-impact-shimmer_1.wav: tom/floor (5.22 s, peak at 0.01 s, C2 +39c, -14 LUFS, clean) [hit]",
+  "duration_s": 5.04,
+  "onset_s": 0.0,
+  "tail_s": 3.81,
+  "brightness_hz": 962.0
+ }
+]

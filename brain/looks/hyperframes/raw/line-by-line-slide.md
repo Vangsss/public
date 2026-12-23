@@ -1,0 +1,167 @@
+# Line-by-Line Slide
+
+> Each line enters from the left with staggered slide and exits to the right.
+
+# Line-by-Line Slide
+
+Each line enters from the left with staggered slide and exits to the right.
+
+**Line-by-Line Slide**
+
+```html line-by-line-slide.html theme={null}
+<!--
+  Line-by-Line Slide - typography primitive for HyperFrames.
+
+  Paste the markup and CSS into a composition. Drive the timeline integration
+  from a paused GSAP timeline so renders remain deterministic.
+
+  Variables. The script reads each one, falls back to the declared default on
+  anything missing or unrecognised, and writes a custom property the CSS above
+  consumes. The timeline recipe below is untouched by them: it keeps driving
+  one sideways offset, and direction decides which way that offset points.
+
+    - size (compact | standard | display, default standard): type size of the
+      stack, 40px, 52px, or 68px.
+    - tone (ink | paper | accent, default ink): line colour. ink is near-black
+      for light frames, paper near-white for dark ones, accent rides the
+      brand token.
+    - density (fine | standard | coarse, default standard): the gap between
+      lines, 4px, 10px, or 20px.
+    - direction (left | right, default left): which side the lines slide in
+      from. left keeps the original entry, right mirrors it.
+
+  On every default the result is identical to the original: near-black 52px
+  lines, 10px apart, entering from the left.
+-->
+
+<div
+  class="hf-catalog-line-by-line-slide"
+  data-composition-variables='[
+    {"id": "size", "type": "enum", "role": "layout", "label": "Size", "description": "Type size of the whole stack.", "default": "standard", "options": [{"value": "compact", "label": "Compact"}, {"value": "standard", "label": "Standard"}, {"value": "display", "label": "Display"}]},
+    {"id": "tone", "type": "enum", "role": "style", "label": "Tone", "description": "Line colour: ink for light frames, paper for dark ones, accent rides the brand token.", "default": "ink", "options": [{"value": "ink", "label": "Ink"}, {"value": "paper", "label": "Paper"}, {"value": "accent", "label": "Accent"}]},
+    {"id": "density", "type": "enum", "role": "layout", "label": "Density", "description": "The gap between lines, from a tight block to an airy stack.", "default": "standard", "options": [{"value": "fine", "label": "Fine"}, {"value": "standard", "label": "Standard"}, {"value": "coarse", "label": "Coarse"}]},
+    {"id": "direction", "type": "enum", "role": "motion", "label": "Direction", "description": "Which side the lines slide in from as the timeline drives the offset.", "default": "left", "options": [{"value": "left", "label": "Left"}, {"value": "right", "label": "Right"}]}
+  ]'
+>
+  <span>Design faster</span><span>Render cleaner</span><span>Ship louder</span>
+</div>
+
+<style>
+  .hf-catalog-line-by-line-slide {
+    color: var(--hf-line-color, #18181b);
+    font-family: Inter, system-ui, sans-serif;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+  }
+  .hf-catalog-line-by-line-slide {
+    display: grid;
+    gap: var(--hf-line-gap, 10px);
+    font-size: var(--hf-line-size, 52px);
+    line-height: 1;
+    overflow: hidden;
+  }
+  .hf-catalog-line-by-line-slide span {
+    display: block;
+    transform: translate(
+      calc(var(--hf-line-x, 0px) * var(--hf-line-axis-x, 1)),
+      var(--hf-line-y, 0px)
+    );
+    filter: blur(var(--hf-line-blur, 0px));
+    will-change: transform, filter, opacity;
+  }
+</style>
+
+<script>
+  (function () {
+    "use strict";
+
+    var vars =
+      window.__hyperframes && window.__hyperframes.getVariables
+        ? window.__hyperframes.getVariables()
+        : {};
+
+    // Unrecognised overrides return to their declared defaults.
+    function pick(table, value, fallback) {
+      return Object.prototype.hasOwnProperty.call(table, value) ? value : fallback;
+    }
+
+    var sizes = { compact: "40px", standard: "52px", display: "68px" };
+    var tones = {
+      ink: "#18181b",
+      paper: "#fafafa",
+      accent: "var(--brand, #34d399)",
+    };
+    var gaps = { fine: "4px", standard: "10px", coarse: "20px" };
+    var axes = { left: 1, right: -1 };
+
+    var size = sizes[pick(sizes, vars.size, "standard")];
+    var tone = tones[pick(tones, vars.tone, "ink")];
+    var gap = gaps[pick(gaps, vars.density, "standard")];
+    var axis = axes[pick(axes, vars.direction, "left")];
+
+    var roots = document.querySelectorAll(".hf-catalog-line-by-line-slide");
+    for (var i = 0; i < roots.length; i += 1) {
+      var root = roots[i];
+      root.style.setProperty("--hf-line-size", size);
+      root.style.setProperty("--hf-line-color", tone);
+      root.style.setProperty("--hf-line-gap", gap);
+      root.style.setProperty("--hf-line-axis-x", String(axis));
+    }
+  })();
+</script>
+
+<!--
+  Timeline integration:
+  tl.fromTo('.hf-catalog-line-by-line-slide span', { opacity: 0, '--hf-line-x': '-36px', '--hf-line-y': '18px', '--hf-line-blur': '6px' }, { opacity: 1, '--hf-line-x': '0px', '--hf-line-y': '0px', '--hf-line-blur': '0px', duration: 0.34, stagger: 0.08, ease: 'power3.out' }, startTime);
+-->
+```
+
+Copy npx hyperframes add line-by-line-slide to the clipboard
+
+That writes one file: `compositions/components/line-by-line-slide.html`.
+
+## Paste it into your composition
+
+Open `compositions/components/line-by-line-slide.html` and copy what is inside into your own composition.
+The file opens with a comment header that walks you through it.
+
+A component has no size or duration of its own. It takes both from the composition
+you paste it into.
+
+## Variables
+
+Every one of these has a default, so the piece works untouched. Set the ones you
+want to change on the element:
+
+| Variable | Default | Accepts | What it does |
+| - | - | - | - |
+| `size` | `standard` | `compact`, `standard`, `display` | Type size of the whole stack. |
+| `tone` | `ink` | `ink`, `paper`, `accent` | Line colour: ink for light frames, paper for dark ones, accent rides the brand token. |
+| `density` | `standard` | `fine`, `standard`, `coarse` | The gap between lines, from a tight block to an airy stack. |
+| `direction` | `left` | `left`, `right` | Which side the lines slide in from as the timeline drives the offset. |
+
+Set them with `data-variable-values` on the element that mounts it. These are the
+defaults, so this behaves exactly like the preview above until you change one:
+
+```html wrap theme={null}
+<div
+  data-composition-id="line-by-line-slide"
+  data-composition-src="compositions/components/line-by-line-slide.html"
+  data-variable-values='{"size":"standard","tone":"ink","density":"standard","direction":"left"}'
+></div>
+```
+
+Tagged `motion-primitive` `typography`.
+
+## Related topics
+
+* [Browse the complete Catalog](https://hyperframes.heygen.com/catalog.md)
+* [Add assets and Catalog items in the browser editor](https://hyperframes.heygen.com/studio/assets-and-blocks.md)
+* [Put blocks together into one video](https://hyperframes.heygen.com/concepts/compositions.md)
+
+
+## Related topics
+
+- [Line Swap](https://hyperframes.heygen.com/catalog/components/line-swap.md)
+- [Falling Lines](https://hyperframes.heygen.com/catalog/blocks/falling-lines.md)
+- [Minimal Line Graph](https://hyperframes.heygen.com/catalog/blocks/mk-line-graph.md)

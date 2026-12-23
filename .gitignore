@@ -1,0 +1,42 @@
+# environments
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+# media never goes to git (footage, renders, licensed SFX)
+*.mp4
+*.mov
+*.m4v
+*.mkv
+*.webm
+*.wav
+*.mp3
+*.aif
+*.aiff
+*.flac
+*.ogg
+*.m4a
+*.zip
+projects/*/footage/
+projects/*/renders/
+projects/*/cache/
+library/
+models/
+.cache/
+library/sources/
+tools/studio/node_modules/
+tools/studio/dist/
+.hyperframes/
+brain/looks/mine/blocks/*/renders/
+# private: your chats and this Mac's connector list and sign-in log
+chats/
+brain/agents/connectors.json
+brain/agents/login.out
+projects/*/_run/
+
+# review frames grabbed from renders
+projects/*/_review/frames/
+# keep your own work out of a shared copy
+projects/*
+!projects/.gitkeep

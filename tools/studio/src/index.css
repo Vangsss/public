@@ -1,0 +1,661 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+
+/* Cortex tokens and base. Source of truth: spec/DESIGN.md (surface language of 2026-11-10, reduced on 2026-11-11:
+   borderless, round, monotone; blue lives only inside the night dither).
+   Never write a hex in a component: use the classes mapped in @theme below. */
+
+@custom-variant dark (&:where(.dark, .dark *));
+/* A control that is switched off never answers the pointer: hover and pressed styles skip it. So it can keep its pointer
+   events and show the stop-sign cursor instead of going dead under the mouse (the :where keeps the specificity as it was,
+   so a pressed style still wins over a hover style by order). */
+@custom-variant hover (&:hover:where(:not(:disabled, [aria-disabled='true'], [data-disabled])));
+@custom-variant active (&:active:where(:not(:disabled, [aria-disabled='true'], [data-disabled])));
+
+:root, .light {
+  color-scheme: light;
+  /* surfaces: the field, then white trays on it, then grey insets and white cards. Neutral greys with no blue in them, and
+     a brighter field (founder 2026-11-15: light mode "not cool... too dark"; it was a grey-blue #eeeef1) */
+  --app: #f4f4f4;
+  --panel: #ffffff;
+  --raised: #ffffff;
+  --sunken: #f6f6f6;
+  --tray: #f2f2f2;
+  --track: #ececec;
+  --track-hover: #e5e5e5;
+  /* a field is a see-through wash of the ink, so it reads on any surface it sits on (white pane, raised card, glass
+     dialog); a solid grey vanished on the dark raised cards of Settings */
+  --field: rgba(0, 0, 0, 0.045);
+  --field-hover: rgba(0, 0, 0, 0.07);
+  --field-edge: rgba(0, 0, 0, 0.05);
+  --hover: rgba(0, 0, 0, 0.045);
+  --active: rgba(0, 0, 0, 0.075);
+  --ink: #161616;
+  --sub: #5b5b5b;
+  --muted: #6a6a6a; /* 11-13px text that says something: 5.4:1 on white, 5.0:1 on --sunken */
+  --faint: #868686; /* decoration only (placeholders, separators, disabled, key hints): 3.6:1 on white */
+  --line: rgba(0, 0, 0, 0.065);
+  --line-strong: rgba(0, 0, 0, 0.11);
+  --primary: #161616;
+  --primary-top: #2a2a2a;
+  --primary-fg: #ffffff;
+  --night: #161616;
+  --night-fg: #f5f5f5;
+  --slate: #3a3a3a;
+  --dull: #8a8a8a;
+  /* monotone: the accent is ink, its wash a soft grey. The slate and dull blues stay inside the night dither only. */
+  --accent: #161616;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(0, 0, 0, 0.06);
+  --halo: rgba(0, 0, 0, 0.07);
+  --ok: #1f8a5b;
+  --warn: #a86a12;
+  --bad: #c03a2b;
+  --bad-fg: #ffffff;
+  --ok-soft: rgba(31, 138, 91, 0.1);
+  --warn-soft: rgba(168, 106, 18, 0.11);
+  --bad-soft: rgba(192, 58, 43, 0.1);
+  --scrim: rgba(0, 0, 0, 0.3);
+
+  /* shadows carry the edge: no box has a border and a shadow */
+  --sh-1: 0 0 0 1px rgba(0, 0, 0, 0.045), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --sh-pane: 0 0 0 1px rgba(0, 0, 0, 0.03), 0 1px 2px rgba(0, 0, 0, 0.025);
+  --sh-2: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.05), 0 10px 28px -8px rgba(0, 0, 0, 0.16);
+  --sh-3: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 2px 6px rgba(0, 0, 0, 0.06), 0 32px 72px -16px rgba(0, 0, 0, 0.3);
+  --sh-lift: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 2px 4px rgba(0, 0, 0, 0.04), 0 8px 20px -10px rgba(0, 0, 0, 0.14);
+  --sh-tactile: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 2px rgba(13, 14, 17, 0.2);
+  --sh-tactile-hover: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 2px 5px -1px rgba(13, 14, 17, 0.28);
+  --sh-night: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.2);
+  --sh-field: inset 0 0 0 1px var(--field-edge);
+  --sh-focus: inset 0 0 0 1px rgba(0, 0, 0, 0.18), 0 0 0 4px rgba(0, 0, 0, 0.045);
+  --sh-glass: 0 0 0 1px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 14px 36px -10px rgba(0, 0, 0, 0.2);
+  --glass: rgba(255, 255, 255, 0.9);
+  --dot: rgba(0, 0, 0, 0.17);
+  /* what is picked (founder 2026-11-15: "green or blue checks so I can see what I select"): one blue, on any picture */
+  --sel: oklch(0.58 0.2 256);
+  --primary-hover: brightness(1.22);
+
+  --film-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
+  --film-grain-strong: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.7 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.22'/%3E%3C/svg%3E");
+  --dur-1: 120ms;
+  --dur-2: 180ms;
+  --dur-3: 260ms;
+  --dur-4: 420ms;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark {
+  color-scheme: dark;
+  /* black, not blue (founder 2026-11-13 "less blue, a bit darker"; 2026-11-15 "a bit more black, it's still a little
+     bluish"): every grey has equal red, green and blue, a step deeper than before */
+  --app: #050505;
+  --panel: #0d0d0d;
+  --raised: #141414;
+  --sunken: #090909;
+  --tray: #090909;
+  --track: #1a1a1a;
+  --track-hover: #232323;
+  --field: rgba(255, 255, 255, 0.04);
+  --field-hover: rgba(255, 255, 255, 0.065);
+  --field-edge: rgba(255, 255, 255, 0.05);
+  --hover: rgba(255, 255, 255, 0.055);
+  --active: rgba(255, 255, 255, 0.09);
+  --ink: #ededed;
+  --sub: #a3a3a3;
+  --muted: #8a8a8a; /* 5.8:1 on --panel, 5.4:1 on --raised */
+  --faint: #707070; /* decoration only: 3.9:1 on --panel, 3.6:1 on --raised */
+  --line: rgba(255, 255, 255, 0.06);
+  --line-strong: rgba(255, 255, 255, 0.1);
+  --primary: #e8e8e8;
+  --primary-top: #ffffff;
+  --primary-fg: #111111;
+  --accent: #ededed;
+  --accent-fg: #111111;
+  --accent-soft: rgba(255, 255, 255, 0.08);
+  --halo: rgba(255, 255, 255, 0.08);
+  --ok: #4cc38a;
+  --warn: #e0a23a;
+  --bad: #f07062;
+  --bad-fg: #111111;
+  --ok-soft: rgba(76, 195, 138, 0.15);
+  --warn-soft: rgba(224, 162, 58, 0.15);
+  --bad-soft: rgba(240, 112, 98, 0.15);
+  --scrim: rgba(0, 0, 0, 0.56);
+
+  /* dark: no outlines; a soft inner top highlight and a dark drop */
+  --sh-1: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.24);
+  --sh-pane: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --sh-2: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 0 0 1px rgba(0, 0, 0, 0.4), 0 12px 32px -8px rgba(0, 0, 0, 0.6);
+  --sh-3: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 0 0 1px rgba(0, 0, 0, 0.45), 0 32px 80px -16px rgba(0, 0, 0, 0.75);
+  --sh-lift: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 8px 20px -10px rgba(0, 0, 0, 0.5);
+  --sh-tactile: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 1px 2px rgba(0, 0, 0, 0.35);
+  --sh-tactile-hover: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 2px 5px -1px rgba(0, 0, 0, 0.45);
+  --sh-night: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  /* the night surfaces (engine block, Generate, loading) lose their blue in dark mode: graphite, the dither neutral */
+  --night: #111111;
+  --night-fg: #f2f2f2;
+  --grain-filter: grayscale(1) brightness(0.78);
+  --sh-focus: inset 0 0 0 1px rgba(255, 255, 255, 0.18), 0 0 0 4px rgba(255, 255, 255, 0.045);
+  --sh-glass: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 0 0 1px rgba(255, 255, 255, 0.06), 0 18px 44px -12px rgba(0, 0, 0, 0.75);
+  --glass: rgba(20, 20, 20, 0.88);
+  --dot: rgba(255, 255, 255, 0.11);
+  --sel: oklch(0.66 0.18 256);
+  --primary-hover: brightness(0.92);
+  --film-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+  --film-grain-strong: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.7 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.16'/%3E%3C/svg%3E");
+}
+
+@theme inline {
+  --font-sans: 'Geist Variable', Geist, ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-heading: 'Geist Variable', Geist, ui-sans-serif, system-ui, sans-serif;
+
+  --color-app: var(--app);
+  --color-panel: var(--panel);
+  --color-raised: var(--raised);
+  --color-sunken: var(--sunken);
+  --color-tray: var(--tray);
+  --color-track: var(--track);
+  --color-track-hover: var(--track-hover);
+  --color-field: var(--field);
+  --color-field-hover: var(--field-hover);
+  --color-hover: var(--hover);
+  --color-active: var(--active);
+  --color-ink: var(--ink);
+  --color-sub: var(--sub);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-primary: var(--primary);
+  --color-primary-fg: var(--primary-fg);
+  --color-night: var(--night);
+  --color-night-fg: var(--night-fg);
+  --color-slate: var(--slate);
+  --color-dull: var(--dull);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-sel: var(--sel);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --color-bad-fg: var(--bad-fg);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn-soft: var(--warn-soft);
+  --color-bad-soft: var(--bad-soft);
+  --color-scrim: var(--scrim);
+
+  /* type scale (Geist): size / line / weight / tracking */
+  --text-micro: 11px;
+  --text-micro--line-height: 14px;
+  --text-micro--font-weight: 500;
+  --text-micro--letter-spacing: 0.005em;
+  --text-small: 12px;
+  --text-small--line-height: 16px;
+  --text-small--font-weight: 420;
+  --text-small--letter-spacing: 0em;
+  --text-body: 13px;
+  --text-body--line-height: 18px;
+  --text-body--font-weight: 420;
+  --text-body--letter-spacing: -0.003em;
+  --text-base: 14px;
+  --text-base--line-height: 20px;
+  --text-base--font-weight: 420;
+  --text-base--letter-spacing: -0.006em;
+  --text-title: 15px;
+  --text-title--line-height: 20px;
+  --text-title--font-weight: 550;
+  --text-title--letter-spacing: -0.014em;
+  --text-h2: 20px;
+  --text-h2--line-height: 26px;
+  --text-h2--font-weight: 540;
+  --text-h2--letter-spacing: -0.028em;
+  --text-h1: 28px;
+  --text-h1--line-height: 34px;
+  --text-h1--font-weight: 540;
+  --text-h1--letter-spacing: -0.04em;
+
+  /* radius ladder, concentric: tray 24 > box 20 > pane 18 > pop 16 > card/inset 14 > ctl 10 > kbd 6; controls are pills.
+     The old names keep working with the new values. */
+  --radius-kbd: 6px;
+  --radius-ctl: 10px;
+  --radius-card: 14px;
+  --radius-inset: 14px;
+  --radius-pop: 16px;
+  --radius-pane: 18px;
+  --radius-dialog: 20px;
+  --radius-box: 20px;
+  --radius-tray: 24px;
+
+  --shadow-1: var(--sh-1);
+  --shadow-2: var(--sh-2);
+  --shadow-3: var(--sh-3);
+  --shadow-pane: var(--sh-pane);
+  --shadow-lift: var(--sh-lift);
+  --shadow-tactile: var(--sh-tactile);
+  --shadow-tactile-hover: var(--sh-tactile-hover);
+  --shadow-night: var(--sh-night);
+  --shadow-field: var(--sh-field);
+  --shadow-focus: var(--sh-focus);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-duration: 120ms;
+
+  --animate-spin: cx-spin 0.7s linear infinite;
+  --animate-pulse-ring: cx-pulse-ring 1.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  --animate-sweep: cx-sweep 1.6s linear infinite;
+  --animate-page-in: cx-page-in 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-in: cx-fade-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-indeterminate: cx-indeterminate 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  --animate-rise: cx-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-reveal: cx-reveal 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-breathe: cx-breathe 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+@keyframes cx-spin { to { transform: rotate(360deg); } }
+@keyframes cx-pulse-ring {
+  0% { transform: scale(1); opacity: 0.55; }
+  70%, 100% { transform: scale(2.6); opacity: 0; }
+}
+@keyframes cx-sweep { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@keyframes cx-page-in { from { opacity: 0; transform: translateY(6px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes cx-fade-in { from { opacity: 0; } to { opacity: 1; } }
+/* the app's three entrances: rise (a block arriving: a card, a row, a panel), reveal (a picture coming into focus) and
+   breathe (a thing that is alive but waiting). One set for every loading state, so they all move the same way. */
+@keyframes cx-rise { from { opacity: 0; transform: translateY(8px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+/* a post on its way to Telegram: one short segment running along the foot of its calendar card */
+@keyframes cx-upload { from { left: -34%; } to { left: 100%; } }
+@keyframes cx-reveal { from { opacity: 0; transform: scale(1.012); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes cx-breathe { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+/* a pixel of light that blinks on and off in the brain's field (the top of Create) */
+@keyframes cx-spark { 0%, 100% { opacity: 0; transform: scale(0.6); } 45%, 55% { opacity: 0.9; transform: scale(1); } }
+@keyframes cx-shimmer { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { -webkit-mask-position: -100% 0; mask-position: -100% 0; } }
+@keyframes cx-indeterminate {
+  0% { transform: translateX(-100%) scaleX(0.4); }
+  100% { transform: translateX(250%) scaleX(0.4); }
+}
+
+@layer base {
+  *, ::before, ::after { border-color: var(--line); }
+  html, body, #root { height: 100%; }
+  html { background: var(--app); }
+  body {
+    margin: 0;
+    background: var(--app);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 420;
+    letter-spacing: -0.003em;
+    font-feature-settings: 'ss01', 'calt';
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overflow: auto;
+    overscroll-behavior: none;
+  }
+  /* the window: minimum 1180 x 700; a smaller window scrolls instead of breaking */
+  #root { isolation: isolate; min-width: 1180px; min-height: 700px; }
+
+  /* continuous corners (Apple-style) where the browser has them; plain radius everywhere else. Pills and circles stay round.
+     Boxes that clip their content (overflow) and media also stay round: a superellipse clip costs a mask layer each, and a
+     grid of them (the library) starved the compositor of tiles (measured 2026-11-10: panes stopped painting). */
+  *, ::before, ::after { corner-shape: superellipse(1.32); }
+  .rounded-full, .rounded-full::before, .rounded-full::after, [data-slot='button'], [data-slot='icon-button'], [data-slot='badge'], [data-slot='chip'], [data-slot='avatar'],
+  [class*='overflow-'], [data-slot='pane'], [data-slot='design-thumb'], img, video, canvas { corner-shape: round; }
+
+  ::selection { background: var(--accent-soft); color: var(--ink); }
+
+  /* App chrome is not text: a double click on a card or a drag across a pane selects nothing (dialogs and menus are
+     portalled to the body, so the rule sits there). What a person may want to copy stays selectable: fields, captions,
+     code and paths, and anything marked data-selectable. */
+  body { -webkit-user-select: none; user-select: none; }
+  input, textarea, select, [contenteditable]:not([contenteditable='false']), code, pre, kbd, samp,
+  [data-selectable], [data-selectable] *, [data-slot='caption'], [data-slot='caption'] *, [data-slot='path'], [data-slot='code'], [data-slot='code'] * {
+    -webkit-user-select: text; user-select: text;
+  }
+  [data-selectable='false'], [data-selectable='false'] * { -webkit-user-select: none; user-select: none; }
+
+  :focus { outline: none; }
+  /* keyboard focus: one thin ink line, set off by 2px. Nothing in the app draws a ring thicker than 1px. */
+  :focus-visible { outline: 1px solid var(--ink); outline-offset: 2px; }
+
+  /* scrollbars (founder 2026-11-15: "custom scroll bars everywhere"): a thin rounded thumb, invisible until the pointer is on
+     what scrolls, then a soft grey; darker under the pointer; never a track */
+  /* the standard properties only where the custom pill cannot be drawn (Firefox): Chrome and WebKit drop the pill's
+     ::-webkit-scrollbar styles as soon as scrollbar-width or scrollbar-color is set */
+  @supports not selector(::-webkit-scrollbar) {
+    * { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+    *:hover { scrollbar-color: color-mix(in oklab, var(--ink) 18%, transparent) transparent; }
+  }
+  /* thinner (founder 2026-11-15: "custom scrollbars a bit thinner and cooler"): a 3px pill that fills out to 6px under the pointer */
+  ::-webkit-scrollbar { width: 9px; height: 9px; background: transparent; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: transparent; border-radius: 999px; border: 3px solid transparent; background-clip: content-box; transition: background-color 0.2s; }
+  ::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { border-width: 1.5px; }
+  *:hover::-webkit-scrollbar-thumb { background-color: color-mix(in oklab, var(--ink) 18%, transparent); }
+  ::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { background-color: color-mix(in oklab, var(--ink) 34%, transparent) !important; }
+
+  /* The pointer: everything that answers a click shows the hand, a thing that drags shows the grab hand, a thing that
+     is switched off shows the stop sign. Set here once so it holds on every page (founder, 2026-11-11: "I see no cursor
+     events"). A clickable element that is none of these (a div with a click handler) takes `data-clickable` or
+     `cursor-pointer`; server/lib/cursor-sweep.mjs lists the ones that have neither. */
+  /* a label is a click target only round a toggle: the caption of a text field keeps the arrow (a click only moves the caret) */
+  button, a[href], summary, select, label:has(input[type='checkbox'], input[type='radio'], input[type='file'], button, [role='checkbox'], [role='switch'], [role='radio']),
+  [role='button'], [role='link'], [role='tab'], [role='radio'], [role='checkbox'], [role='switch'], [role='option'], [role='treeitem'],
+  [role='menuitem'], [role='menuitemradio'], [role='menuitemcheckbox'], [role='combobox']:not(input), [data-clickable],
+  input[type='checkbox'], input[type='radio'], input[type='file'], input[type='color'], input[type='range'] { cursor: pointer; }
+  /* a thing that only drags (a slider thumb, a handle) shows the grab hand; a card or a tab that opens on a click and
+     also drags shows the hand, and the whole window shows the closed hand while it is carried (lib/dnd.tsx) */
+  [role='slider'], [data-slot='slider-control'], input[type='range'], [draggable='true'], [data-draggable] { cursor: grab; }
+  [role='slider']:active, [data-slot='slider-control']:active, input[type='range']:active, [draggable='true']:active, [data-draggable]:active { cursor: grabbing; }
+  body.is-dragging, body.is-dragging * { cursor: grabbing !important; }
+  :disabled, [aria-disabled='true'], [data-disabled], [aria-disabled='true'] *, [data-disabled] *, label:has(:disabled) { cursor: not-allowed; }
+  button { font: inherit; letter-spacing: inherit; color: inherit; }
+  input, textarea, select { font: inherit; letter-spacing: inherit; color: inherit; }
+  ::placeholder { color: var(--faint); opacity: 1; }
+  a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; transition: text-decoration-color var(--dur-2) var(--ease); }
+  a:hover { text-decoration-color: var(--ink); }
+  img, video, svg { display: block; }
+  svg.lucide { stroke-width: 1.7; flex-shrink: 0; }
+  h1, h2, h3, h4, p { margin: 0; }
+  code, kbd, samp, pre { font-family: var(--font-mono); }
+}
+
+/* Create, the look row: whole tiles in one row, as many 152px columns as fit (4px gaps), never fewer than two.
+   The column count and the fold are CSS alone, so the row is right in its first paint (no measure-then-refit jump).
+   Folded, every tile past the first row is taken out; StartScreen hands over at most twelve.
+   Not in a layer: the fold has to win over the tiles' own display utility. */
+.look { container-type: inline-size; container-name: look; }
+.look-row { display: grid; gap: 4px; grid-template-columns: repeat(auto-fill, minmax(152px, 1fr)); }
+@container look (width < 308px) { .look-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container look (width < 464px) { .look-row[data-fold] > :nth-child(n + 3) { display: none; } }
+@container look (width < 620px) { .look-row[data-fold] > :nth-child(n + 4) { display: none; } }
+@container look (width < 776px) { .look-row[data-fold] > :nth-child(n + 5) { display: none; } }
+@container look (width < 932px) { .look-row[data-fold] > :nth-child(n + 6) { display: none; } }
+@container look (width < 1088px) { .look-row[data-fold] > :nth-child(n + 7) { display: none; } }
+@container look (width < 1244px) { .look-row[data-fold] > :nth-child(n + 8) { display: none; } }
+@container look (width < 1400px) { .look-row[data-fold] > :nth-child(n + 9) { display: none; } }
+@container look (width < 1556px) { .look-row[data-fold] > :nth-child(n + 10) { display: none; } }
+@container look (width < 1712px) { .look-row[data-fold] > :nth-child(n + 11) { display: none; } }
+@container look (width < 1868px) { .look-row[data-fold] > :nth-child(n + 12) { display: none; } }
+
+/* numbers: tabular figures in the text face, so a digit inside a sentence is not set in mono and columns still line up */
+@utility num {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+@utility eyebrow {
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+/* a hover / pressed wash that sits on top of any surface colour */
+@utility wash-hover { &:hover { background-image: linear-gradient(var(--hover), var(--hover)); } }
+@utility wash-active { &:active, &[data-pressed] { background-image: linear-gradient(var(--active), var(--active)); } }
+@utility pane { container-type: inline-size; container-name: pane; }
+@utility no-scrollbar { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+/* a scrollbar that is always there (founder 2026-11-15, the calendar week: "where is the scrollbar at the bottom to go side to side") */
+@utility bar-visible {
+  @supports not selector(::-webkit-scrollbar) { scrollbar-color: color-mix(in oklab, var(--ink) 22%, transparent) transparent; }
+  &::-webkit-scrollbar-thumb { background-color: color-mix(in oklab, var(--ink) 22%, transparent); }
+  &:hover::-webkit-scrollbar-thumb { background-color: color-mix(in oklab, var(--ink) 30%, transparent); }
+}
+@utility drag-none { -webkit-user-drag: none; user-select: none; }
+/* text fields: a soft grey fill with a quiet inset edge; focus turns it white with a slate edge and a soft halo */
+@utility field-focus {
+  &:focus-visible, &:focus-within:has(:focus-visible), &[data-focused] {
+    outline: none;
+    background-color: var(--panel);
+    box-shadow: var(--sh-focus);
+  }
+}
+/* the tactile ink pill: two-stop fill, top highlight, soft drop (Larpo brand v4 solid button) */
+@utility fill-primary {
+  background-image: linear-gradient(180deg, var(--primary-top), var(--primary));
+  &:hover:not(:disabled, [aria-disabled='true'], [data-disabled]), &[data-popup-open] { filter: var(--primary-hover); }
+}
+/* No line under a pane header, ever (founder 2026-11-15, twice: "what is that line below Create doing", "the create top,
+   wtf is that border"). The Dock app's WebKit drew the scroll-tied edge for good, so the edge is gone; the utility stays
+   so every pane keeps its timeline scope for anything else tied to the scroll. */
+@utility scroll-edge {
+  timeline-scope: --cx-pane;
+  & > [data-scroller] { scroll-timeline: --cx-pane block; }
+}
+
+/* the Larpo dither as plain CSS (brand v4): the four night tones through an 8x8 Bayer threshold, 2px pixels, light from the
+   top right. For anything larger than a button or a chip use the kit's <Dither> instead (it fits the box and can drift).
+   Only on --night surfaces (the engine block, the Generate pill, the Brain hero, the start band). */
+@utility grain {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background-image: url('./assets/grain-night.png');
+    background-repeat: no-repeat;
+    background-position: var(--grain-pos, right top);
+    background-size: var(--grain-size, 800px 480px);
+    image-rendering: pixelated;
+    opacity: var(--grain-opacity, 0.9);
+    filter: var(--grain-filter, none);
+  }
+}
+
+/* Something is being made (founder 2026-11-15: "cool effects, grain... especially when stuff is working"): the card's own
+   surface takes a fine moving grain and a soft band of light that crosses it slowly. Behind the content, never over words;
+   still under reduced motion. Put it on the card that shows the work while it runs. */
+@utility working-fx {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background-image: var(--film-grain-strong);
+    background-size: 160px 160px;
+    opacity: 0.6;
+    animation: cx-grain 0.8s steps(5) infinite;
+  }
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -30% -40%;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(100deg, transparent 42%, color-mix(in oklab, var(--ink) 6%, transparent) 50%, transparent 58%);
+    animation: cx-band 4.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &::before, &::after { animation: none; }
+  }
+}
+@keyframes cx-grain { 0% { background-position: 0 0; } 20% { background-position: -37px 21px; } 40% { background-position: 18px -44px; } 60% { background-position: -52px -9px; } 80% { background-position: 29px 33px; } 100% { background-position: 0 0; } }
+/* its own name: it shared cx-sweep's, and the later one won, so every skeleton's shimmer stopped short and jumped at the loop */
+@keyframes cx-band { from { transform: translateX(-55%); } to { transform: translateX(55%); } }
+
+/* Frosted glass (founder 2026-11-15: "frosted glass aesthetic"): every floating layer (popovers, menus, tooltips, toasts,
+   dialogs) and the Create field. What is under it shows through, blurred; the edge is a hairline of light. */
+@utility glass {
+  background-color: var(--glass);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(24px) saturate(170%);
+  box-shadow: var(--sh-glass);
+}
+/* A fine dot grid (the founder's reference: small dots on the field, light catching a rounded corner) */
+@utility dot-grid {
+  background-image: radial-gradient(circle at center, var(--dot) 0.9px, transparent 1.3px);
+  background-size: 7px 7px;
+}
+/* The Create field's edge: a still hairline of light, brightest at the top-left corner and fading round; while it has the
+   caret a band of light runs slowly round it. The field covers the middle, so only the 1px edge shows. */
+@property --cx-angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+@utility composer-glow {
+  position: relative;
+  isolation: isolate;
+  padding: 1px;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    padding: 1px;
+    /* only the 1px ring shows: the field is glass now, so a full layer behind it would show through as a smear */
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    background: linear-gradient(135deg, color-mix(in oklab, var(--ink) 42%, transparent) 0%, color-mix(in oklab, var(--ink) 10%, transparent) 26%, transparent 52%, color-mix(in oklab, var(--ink) 7%, transparent) 100%);
+  }
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    padding: 1px;
+    /* only the 1px ring shows: the field is glass now, so a full layer behind it would show through as a smear */
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    background: conic-gradient(from var(--cx-angle), transparent 0deg, color-mix(in oklab, var(--ink) 55%, transparent) 50deg, transparent 115deg, transparent 360deg);
+    opacity: 0;
+    transition: opacity var(--dur-3) var(--ease);
+    animation: cx-orbit 4.5s linear infinite;
+  }
+  &:focus-within::after { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { &::after { animation: none; } }
+}
+@keyframes cx-orbit { to { --cx-angle: 360deg; } }
+@keyframes cx-word { from { opacity: 0; transform: translateY(10px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes cx-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* A light that follows the pointer over a card (founder 2026-11-15: "the create page, do something cool"): only while the
+   pointer is on it, under the content, never over words. The page sets --mx / --my as the pointer moves. */
+@utility spotlight {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--ink) 7%, transparent), transparent 70%);
+    opacity: 0;
+    transition: opacity var(--dur-3) var(--ease);
+  }
+  &:hover::before { opacity: 1; }
+}
+
+/* popups share one enter/exit: fade + 0.97 scale from the trigger */
+@utility pop {
+  transform-origin: var(--transform-origin, center);
+  transition: opacity var(--dur-2) var(--ease), transform var(--dur-2) var(--ease), filter var(--dur-2) var(--ease);
+  &[data-starting-style], &[data-ending-style] { opacity: 0; transform: scale(0.96) translateY(-2px); filter: blur(4px); }
+  &[data-instant] { transition: none; }
+}
+
+/* live words: a band of light crosses text that names what the engine is doing right now (the step of a design being
+   made). A mask, so it works on any text colour and any surface: the words rest at --shimmer-rest of their colour (0.6)
+   and the band shows them in full. Put it on the block that holds the words (the one that truncates). Still under reduced motion. */
+@utility text-shimmer {
+  --_rest: rgb(0 0 0 / var(--shimmer-rest, 0.6));
+  -webkit-mask-image: linear-gradient(100deg, var(--_rest) 0%, var(--_rest) 38%, #000 50%, var(--_rest) 62%, var(--_rest) 100%);
+  mask-image: linear-gradient(100deg, var(--_rest) 0%, var(--_rest) 38%, #000 50%, var(--_rest) 62%, var(--_rest) 100%);
+  -webkit-mask-size: 200% 100%;
+  mask-size: 200% 100%;
+  animation: cx-shimmer 2.2s linear infinite;
+  @media (prefers-reduced-motion: reduce) { animation: none; -webkit-mask-image: none; mask-image: none; }
+}
+/* children arrive one after another (60 ms apart, the first eight): a grid of cards or a list of rows that just loaded */
+@utility stagger {
+  & > * { animation: cx-rise 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  & > :nth-child(2) { animation-delay: 50ms; }
+  & > :nth-child(3) { animation-delay: 100ms; }
+  & > :nth-child(4) { animation-delay: 150ms; }
+  & > :nth-child(5) { animation-delay: 200ms; }
+  & > :nth-child(6) { animation-delay: 250ms; }
+  & > :nth-child(7) { animation-delay: 300ms; }
+  & > :nth-child(n + 8) { animation-delay: 350ms; }
+}
+
+/* skeleton: the shared sweep (one phase for every skeleton on screen), static under reduced motion */
+.cx-skeleton { position: relative; overflow: hidden; background: var(--active); }
+.cx-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--panel) 72%, transparent) 50%, transparent 100%);
+  animation: cx-sweep 1.6s linear infinite;
+  animation-delay: var(--sweep-delay, 0ms);
+  will-change: transform;
+}
+
+/* the sidebar's width, 232 open and 52 closed: what floats over the workspace (the toast stack, components/ui/toast.tsx)
+   places itself from it */
+:root { --cx-sidebar-w: 232px; }
+:root:has([data-slot='sidebar'][data-collapsed]) { --cx-sidebar-w: 52px; }
+
+/* toasts (Base UI stacking variables) */
+.cx-toast {
+  --gap: 8px;
+  --peek: 8px;
+  --scale: calc(max(0, 1 - (var(--toast-index) * 0.06)));
+  --shrink: calc(1 - var(--scale));
+  --height: var(--toast-frontmost-height, var(--toast-height));
+  --offset-y: calc(var(--toast-offset-y) * -1 + (var(--toast-index) * var(--gap) * -1) + var(--toast-swipe-movement-y));
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: var(--height);
+  z-index: calc(1000 - var(--toast-index));
+  transform-origin: bottom center;
+  transform: translateX(var(--toast-swipe-movement-x)) translateY(calc(var(--toast-swipe-movement-y) - (var(--toast-index) * var(--peek)) - (var(--shrink) * var(--height)))) scale(var(--scale));
+  transition: transform var(--dur-4) var(--ease), opacity var(--dur-3) var(--ease), height var(--dur-2) var(--ease);
+  user-select: none;
+}
+.cx-toast::after { content: ''; position: absolute; left: 0; bottom: 100%; width: 100%; height: calc(var(--gap) + 1px); }
+.cx-toast[data-expanded] { height: var(--toast-height); transform: translateX(var(--toast-swipe-movement-x)) translateY(var(--offset-y)); }
+.cx-toast[data-starting-style] { transform: translateY(calc(100% + 24px)); opacity: 0; }
+.cx-toast[data-limited] { opacity: 0; }
+.cx-toast[data-ending-style] { opacity: 0; }
+.cx-toast[data-ending-style]:not([data-limited]):not([data-swipe-direction]) { transform: translateY(calc(100% + 24px)); }
+.cx-toast[data-ending-style][data-swipe-direction='right'] { transform: translateX(calc(var(--toast-swipe-movement-x) + 120%)) translateY(var(--offset-y)); }
+.cx-toast[data-ending-style][data-swipe-direction='down'] { transform: translateY(calc(var(--toast-swipe-movement-y) + 120%)); }
+.cx-toast-content { transition: opacity var(--dur-2) var(--ease); }
+.cx-toast-content[data-behind]:not([data-expanded]) { opacity: 0; }
+
+/* switching theme: no cross-fades for one frame */
+.theme-switching, .theme-switching * { transition: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-property: opacity, color, background-color, border-color, outline-color, box-shadow !important;
+    scroll-behavior: auto !important;
+  }
+  .cx-skeleton::after { display: none; }
+}
