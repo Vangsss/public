@@ -1,11 +1,11 @@
-import { Check, Pause, Play, SkipForward, Star, Trash2, Undo2 } from 'lucide-react';
+import { Pause, Play, RotateCcw, SkipForward, Star, Trash2, Undo2 } from 'lucide-react';
 import * as React from 'react';
 import { Button, Chip, EmptyState, Input, Kbd, SearchField, Segmented, Select, SelectItem, SelectPopup, SelectTrigger, SelectValue, Skeleton, Switch, Textarea, cn, toast } from '@/kit';
 import { post, useGet, type Sound } from '@/lib/api';
 import { PaneBody, PaneHeader } from '@/lib/pane';
 import type { PageProps } from '@/App';
 
-type Status = 'pending' | 'approved' | 'rejected' | 'all';
+type Status = Sound['status'];
 const ROW = 36;
 
 /** a windowed list: only the rows in view are in the DOM (10k sounds) */
@@ -55,16 +55,16 @@ function Wave({ src, audio }: { src: string; audio: React.RefObject<HTMLAudioEle
 
 export default function Sounds({ query, reloadOverview }: PageProps) {
   const { data, setData } = useGet<{ categories: string[]; items: Sound[] }>('/api/items');
-  const [status, setStatus] = React.useState<Status>('pending'); const [q, setQ] = React.useState(query.q || '');
+  const [status, setStatus] = React.useState<Status>('approved'); const [q, setQ] = React.useState(query.q || '');
   const [source, setSource] = React.useState(query.source || 'all'); const [cat, setCat] = React.useState(query.category || 'all');
-  React.useEffect(() => { if (query.category) { setCat(query.category); setStatus('all'); } }, [query.category]);
+  React.useEffect(() => { if (query.category) { setCat(query.category); setStatus('approved'); } }, [query.category]);
   React.useEffect(() => { if (query.q !== undefined) setQ(query.q); if (query.source) setSource(query.source); }, [query.q, query.source]);
   const [sel, setSel] = React.useState<string | null>(null); const [auto, setAuto] = React.useState(true); const [playing, setPlaying] = React.useState(false);
   const audio = React.useRef<HTMLAudioElement>(null); const undo = React.useRef<{ id: string; prev: Partial<Sound> }[]>([]);
   const items = data?.items ?? [];
   const sources = React.useMemo(() => [...new Set(items.map((i) => i.source))].sort(), [items]);
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-  const list = React.useMemo(() => items.filter((i) => (status === 'all' || i.status === status) && (source === 'all' || i.source === source) && (cat === 'all' || i.category === cat)
+  const list = React.useMemo(() => items.filter((i) => i.status === status && (source === 'all' || i.source === source) && (cat === 'all' || i.category === cat)
     && words.every((w) => `${i.name} ${i.category} ${(i.tags ?? []).join(' ')} ${i.description ?? ''} ${i.source}`.toLowerCase().includes(w))), [items, status, source, cat, q]);
   const idx = list.findIndex((i) => i.id === sel); const cur = idx >= 0 ? list[idx] : list[0];
   React.useEffect(() => { if (!sel && list[0]) setSel(list[0].id); }, [list, sel]);
@@ -73,7 +73,7 @@ export default function Sounds({ query, reloadOverview }: PageProps) {
   const patch = (id: string, p: Partial<Sound>) => setData((d) => d && { ...d, items: d.items.map((i) => (i.id === id ? { ...i, ...p } : i)) });
   const decide = async (it: Sound, p: Partial<Sound>, advance = true) => {
     undo.current.push({ id: it.id, prev: { status: it.status, category: it.category, tags: it.tags, notes: it.notes, rating: it.rating } });
-    const i = list.findIndex((x) => x.id === it.id); const leaves = p.status && status !== 'all' && p.status !== status;
+    const i = list.findIndex((x) => x.id === it.id); const leaves = p.status && p.status !== status;
     const next = list[i + 1] ?? list[i - 1];
     patch(it.id, p);
     if (advance && next) setSel(leaves || p.status ? next.id : it.id);
@@ -88,8 +88,7 @@ export default function Sounds({ query, reloadOverview }: PageProps) {
       const t = e.target as HTMLElement; if (t.closest('input, textarea, [contenteditable]') || e.metaKey || e.ctrlKey || !cur) return;
       const k = e.key.toLowerCase();
       if (k === ' ') { e.preventDefault(); toggle(); }
-      else if (k === 'a') decide(cur, { status: 'approved' });
-      else if (k === 'd' || k === 'backspace') decide(cur, { status: 'rejected' });
+      else if (k === 'd' || k === 'backspace') { if (cur.status !== 'rejected') decide(cur, { status: 'rejected' }); }
       else if (k === 's' || k === 'arrowdown' || k === 'j') { e.preventDefault(); move(1); }
       else if (k === 'arrowup' || k === 'k') { e.preventDefault(); move(-1); }
       else if (k === 'u') doUndo();
@@ -102,7 +101,7 @@ export default function Sounds({ query, reloadOverview }: PageProps) {
   return (
     <>
       <PaneHeader title="Sounds" right={<span className="num text-small text-muted">{list.length.toLocaleString()} shown</span>}>
-        <Segmented value={status} onValueChange={(v) => { setStatus(v); setSel(null); }} label="Status" options={[{ value: 'pending', label: 'To review' }, { value: 'approved', label: 'Approved' }, { value: 'rejected', label: 'Deleted' }, { value: 'all', label: 'All' }]} />
+        <Segmented value={status} onValueChange={(v) => { setStatus(v); setSel(null); }} label="Status" options={[{ value: 'approved', label: 'Library' }, { value: 'rejected', label: 'Deleted' }]} />
       </PaneHeader>
       <PaneBody padding={false} className="flex gap-3 overflow-hidden px-5 pt-1 pb-5">
         <div className="flex w-[340px] shrink-0 flex-col gap-2">
@@ -112,10 +111,9 @@ export default function Sounds({ query, reloadOverview }: PageProps) {
             <Select value={cat} onValueChange={(v) => { setCat(String(v)); setSel(null); }}><SelectTrigger size="sm" className="min-w-0 flex-1 rounded-full"><SelectValue>{(v: string) => (v === 'all' ? 'All categories' : v)}</SelectValue></SelectTrigger><SelectPopup><SelectItem value="all">All categories</SelectItem>{data?.categories.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectPopup></Select>
           </div>
           <div className="flex min-h-0 flex-1 flex-col rounded-box bg-tray p-1.5">
-            {!data ? <Skeleton className="h-full rounded-card" /> : list.length === 0 ? <EmptyState size="sm" title="Nothing here" description="All reviewed, or the filters hide everything." /> : (
+            {!data ? <Skeleton className="h-full rounded-card" /> : list.length === 0 ? <EmptyState size="sm" title="Nothing here" description={status === 'rejected' ? 'No deleted sounds match.' : 'The filters hide everything.'} /> : (
               <VirtualList items={list} selected={idx} render={(it) => (
                 <button type="button" onClick={() => setSel(it.id)} className={cn('flex h-[34px] w-full items-center gap-2.5 rounded-ctl px-2.5 text-left transition-colors duration-120 hover:bg-panel dark:hover:bg-raised', it.id === cur?.id && 'bg-panel dark:bg-raised')}>
-                  <span className={cn('size-1.5 shrink-0 rounded-full', it.status === 'approved' ? 'bg-ok' : it.status === 'rejected' ? 'bg-bad' : 'bg-faint')} />
                   <span className="min-w-0 flex-1 truncate text-body text-ink" title={it.name}>{it.name}</span>
                   <span className="shrink-0 text-micro text-muted">{it.category}</span>
                 </button>
@@ -125,19 +123,20 @@ export default function Sounds({ query, reloadOverview }: PageProps) {
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col gap-3 overflow-y-auto">
-          {!cur ? <EmptyState title="Pick a sound" description="Space plays, A approves, D deletes (moves it to rejected, recoverable), S skips, U undoes, 1-9 sets the category." /> : <>
+          {!cur ? <EmptyState title="Pick a sound" description="Space plays, S goes to the next, D deletes (you can restore it), U undoes, 1-9 sets the category." /> : <>
             <audio ref={audio} src={`/audio/${cur.id}`} preload="auto" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} />
             <div className="flex flex-col gap-1 px-1">
               <div className="flex items-center gap-2"><h2 className="min-w-0 truncate text-h2 text-ink" title={cur.name}>{cur.name}</h2>
-                <span className={cn('shrink-0 rounded-full px-2 py-0.5 text-micro', cur.status === 'approved' ? 'bg-ok-soft text-ok' : cur.status === 'rejected' ? 'bg-bad-soft text-bad' : 'bg-track text-sub')}>{cur.status === 'pending' ? 'To review' : cur.status === 'approved' ? 'Approved' : 'Deleted'}</span></div>
+                {cur.status === 'rejected' && <span className="shrink-0 rounded-full bg-bad-soft px-2 py-0.5 text-micro text-bad">Deleted</span>}</div>
               <p className="truncate text-small text-muted">{cur.source} · {cur.licence}</p>
             </div>
             <div className="rounded-box bg-tray p-1.5"><div className="rounded-card bg-panel p-3 dark:bg-raised"><Wave src={`/audio/${cur.id}`} audio={audio} /></div></div>
             <div className="flex flex-wrap items-center gap-1.5">
               <Button size="md" variant="minimal" onClick={toggle}>{playing ? <Pause /> : <Play />}{playing ? 'Pause' : 'Play'}<Kbd>Space</Kbd></Button>
-              <Button size="md" variant="primary" onClick={() => decide(cur, { status: 'approved' })}><Check />Approve<Kbd className="bg-white/15 text-primary-fg">A</Kbd></Button>
-              <Button size="md" onClick={() => decide(cur, { status: 'rejected' })}><Trash2 />Delete<Kbd>D</Kbd></Button>
-              <Button size="md" variant="ghost" onClick={() => move(1)}><SkipForward />Skip<Kbd>S</Kbd></Button>
+              {cur.status === 'rejected'
+                ? <Button size="md" onClick={() => decide(cur, { status: 'approved' })}><RotateCcw />Restore</Button>
+                : <Button size="md" onClick={() => decide(cur, { status: 'rejected' })}><Trash2 />Delete<Kbd>D</Kbd></Button>}
+              <Button size="md" variant="ghost" onClick={() => move(1)}><SkipForward />Next<Kbd>S</Kbd></Button>
               <Button size="md" variant="ghost" onClick={doUndo} disabled={!undo.current.length}><Undo2 />Undo<Kbd>U</Kbd></Button>
               <span className="ml-auto flex items-center gap-1">{[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" aria-label={`${n} stars`} onClick={() => decide(cur, { rating: n }, false)} className="grid size-7 place-items-center rounded-full text-muted hover:bg-hover hover:text-ink"><Star className={cn('size-4', (cur.rating ?? 0) >= n && 'fill-ink text-ink')} /></button>)}</span>
               <label className="flex items-center gap-2 pl-2 text-small text-muted"><Switch checked={auto} onCheckedChange={setAuto} />Autoplay</label>

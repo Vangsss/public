@@ -16,7 +16,7 @@ from urllib.parse import urlparse, parse_qs, unquote
 
 from engine import claude_cli, chat as chatmod, review
 from engine.run import running as run_alive
-from engine.sfx_review_server import CATEGORIES, LOCK, LOG as SFX_LOG, load as load_catalog, relocate, save as save_catalog
+from engine.sfx import CATEGORIES, LOCK, LOG as SFX_LOG, load as load_catalog, relocate, save as save_catalog
 
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "tools/studio/dist"
@@ -206,7 +206,6 @@ class H(BaseHTTPRequestHandler):
 
     def do_GET(self):
         u = urlparse(self.path); path = unquote(u.path); q = parse_qs(u.query)
-        if path == "/review": return self.file(ROOT / "tools/sfx-review/index.html", cache=False)
         if path == "/api/overview": return self.send(200, overview())
         if path == "/api/looks": return self.send(200, looks())
         m = re.fullmatch(r"/api/looks/([\w.-]+)", path)
@@ -361,8 +360,8 @@ class H(BaseHTTPRequestHandler):
             for k in ("category", "tags", "notes", "rating"):
                 if k in body: it[k] = body[k]
             status = body.get("status", it["status"])
-            if status not in ("pending", "approved", "rejected"): return self.send(400, {"error": "bad status"})
-            if status != it["status"] or (status == "approved" and "category" in body): it["path"] = relocate(it, status)
+            if status not in ("approved", "rejected"): return self.send(400, {"error": "bad status"})
+            if status != it["status"]: it["path"] = relocate(it, status)
             it["status"] = status; it["decided_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
             save_catalog(cat)
             with SFX_LOG.open("a") as f:

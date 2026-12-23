@@ -22,7 +22,7 @@ function Bars({ data, href, max = 10 }: { data: Record<string, number>; href: (k
 }
 
 export default function Overview({ overview: o }: PageProps) {
-  const approved = o?.sounds.status.approved ?? 0, pending = o?.sounds.status.pending ?? 0, rejected = o?.sounds.status.rejected ?? 0;
+  const usable = o?.sounds.status.approved ?? 0;
   return (
     <>
       <PaneHeader title="Overview" right={<Button size="sm" variant="primary" render={<a href="#/projects/new" />}>New project</Button>} />
@@ -32,16 +32,16 @@ export default function Overview({ overview: o }: PageProps) {
           <span className="text-small text-night-fg/60">The brain</span>
           <h2 className="max-w-[30ch] text-h1">Everything the engine knows, and every edit it is making.</h2>
           <p className="mt-2 max-w-[60ch] text-body text-night-fg/70">
-            {o ? `${plural(o.looks.total, 'look')}, ${plural(o.sounds.total, 'sound')} (${approved.toLocaleString()} approved), ${plural(o.projects.length, 'project')}, ${plural(o.learning.rules, 'learned rule')}.` : 'Loading…'}
+            {o ? `${plural(o.looks.total, 'look')}, ${plural(usable, 'sound')}, ${plural(o.projects.length, 'project')}, ${plural(o.learning.rules, 'learned rule')}.` : 'Loading…'}
           </p>
         </div>
 
         <Tray className="grid grid-cols-2 gap-1.5 @3xl/pane:grid-cols-4">
           {o ? <>
             <Stat label="Looks" value={o.looks.total} hint={`${Object.keys(o.looks.category).length} categories, HyperFrames`} href="#/looks" />
-            <Stat label="Sounds approved" value={approved.toLocaleString()} hint={`${pending.toLocaleString()} to review, ${rejected.toLocaleString()} deleted`} href="#/sounds" />
+            <Stat label="Sounds" value={usable.toLocaleString()} hint={`${Object.keys(o.sounds.category).length} categories, all ready to use`} href="#/sounds" />
             <Stat label="Projects" value={o.projects.length} hint={o.templates.length ? `${o.templates.length} templates` : undefined} href="#/projects" />
-            <Stat label="Learned" value={o.learning.rules} hint={`${plural(o.learning.edits, 'approval')}, ${plural(o.learning.sound_decisions, 'sound decision')}`} href="#/learning" />
+            <Stat label="Learned" value={o.learning.rules} hint={`${plural(o.learning.edits, 'approval')}, ${plural(o.learning.sound_decisions, 'sound change')}`} href="#/learning" />
           </> : Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-[92px] rounded-card" />)}
         </Tray>
 

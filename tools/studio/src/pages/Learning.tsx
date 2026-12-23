@@ -35,7 +35,7 @@ export default function Learning(_: PageProps) {
                   {e.why && <p className="text-body text-ink">“{e.why}”</p>}
                   {e.changes.length ? e.changes.map((c) => <div key={c.file} className="flex flex-col gap-1"><span className="font-mono text-small text-sub">{c.file}</span><Diff text={c.diff} /></div>) : <span className="text-small text-muted">No file changes against the proposal.</span>}
                 </div></div>)))}
-            {tab === 'sounds' && (data.sound_decisions.length === 0 ? <EmptyState title="No sound decisions yet" description="Approve or delete sounds in Sounds: each decision lands here and teaches the brain your taste." /> : (
+            {tab === 'sounds' && (data.sound_decisions.length === 0 ? <EmptyState title="No sound changes yet" description="Rate, tag, recategorise or delete sounds in Sounds: each change lands here and teaches the brain your taste." /> : (
               <div className="rounded-box bg-tray p-1.5"><div className="flex flex-col rounded-card bg-panel p-1.5 dark:bg-raised">
                 {data.sound_decisions.map((d, i) => (
                   <div key={i} className="flex h-9 items-center gap-3 rounded-ctl px-2.5 hover:bg-hover">

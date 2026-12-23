@@ -30,7 +30,7 @@ Hard rules:
 
 ## Studio, the agents and the two modes
 - `.venv/bin/python -m engine.studio` -> http://localhost:8765: one app for the whole brain (Overview, Agent, Projects,
-  Looks, Sounds review, Pipeline, Learning). UI in `tools/studio` (Cortex kit and style; `npm install && npm run build`).
+  Looks, Sounds, Pipeline, Learning). UI in `tools/studio` (Cortex kit and style; `npm install && npm run build`).
 - **Project page › Review**: the render player with the user's time-coded comments (`projects/<p>/_review/comments.json`,
   a frame per comment in `_review/frames/`) and the project's own agent chat beside it. Every pipeline maker and reviewer of
   the project gets the open comments in its prompt; only the user marks them done.
@@ -56,8 +56,8 @@ Hard rules:
 - `brain/looks/mine/` — your OWN looks (same layout; Studio shows them under Looks › Mine). Empty to start. Captions:
   `python -m engine.captions build <words.json> --out <edit project>`.
 - `brain/docs/hyperframes/` — the full HyperFrames docs (135 pages). Load the `hyperframes` skill before authoring.
-- `brain/sfx/approved.json` — the SFX brain: ONLY user-approved sounds, with category, tags, analysis, notes.
-  Use these first. `catalog.json` holds everything incl. pending/rejected — never use rejected sounds.
+- `brain/sfx/catalog.json` — the SFX brain: every sound, with category, tags, analysis, notes. All of them are ready to use, no review step.
+  Search: `python -m engine.sfx search "<words>" --category <c>`. Never use sounds the user deleted (status `rejected`).
 - `brain/sfx/sources.md` — where each library came from + licence.
 - `brain/plugins.md` — vetted tools and when to use them.
 - `brain/learning/` — preferences.md (learned rules), edits.jsonl (every approval diff), sfx_decisions.jsonl.
@@ -68,9 +68,8 @@ Python 3.12 venv `.venv` (faster-whisper, playwright, librosa), Node 24 (HyperFr
 HyperFrames CLI (`hyperframes`), earshot (`earshot make "..."` — generated SFX, MIT), Playwright for screenshots
 (check what you made: `hyperframes snapshot` or Playwright on the preview).
 
-## SFX review
-`.venv/bin/python -m engine.sfx_review_server` → http://localhost:8765. Keys: space play, A approve, D delete,
-S skip, U undo, 1-9 category. Delete moves the file to `library/sfx/rejected/` (recoverable).
+## Sounds
+Studio › Sounds: space play, D delete (moves the file to `library/sfx/rejected/`, recoverable), S next, U undo, 1-9 category.
 New sounds: `python -m engine.sfx_ingest --source <label> --from <folder> --licence "<licence>"`.
 
 ## Git

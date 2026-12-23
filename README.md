@@ -1,7 +1,7 @@
 # Video Editing Engine
 
 A Claude Code–driven video editing engine with a **brain**: 7 approval-gated steps, a library of 448 analysed
-HyperFrames motion "looks", an SFX brain you curate by ear, templates, and a learning log of every change you make.
+HyperFrames motion "looks", a searchable SFX brain, templates, and a learning log of every change you make.
 
 ```
 01 setup → 02 rough cut → 03 storyboard → 04 edit → 05 vfx → 06 sound → 07 final
@@ -18,22 +18,22 @@ npm i -g hyperframes            # Node ≥ 22.19
 ```
 Then in Claude Code: *"work on my-video"* — Claude follows `CLAUDE.md` and stops for your approval after each step.
 
-## SFX review
+## Sounds
+Every sound in the library is ready to use, no review step. Listen, tag, rate or delete them in Studio › Sounds, or search:
 ```bash
-.venv/bin/python -m engine.sfx_review_server     # http://localhost:8765
+.venv/bin/python -m engine.sfx search "soft whoosh" --category whoosh
 ```
-Space play · A approve · D delete (moves to `library/sfx/rejected/`, recoverable) · S skip · U undo · 1–9 category · ★ rating.
-Only approved sounds enter `brain/sfx/approved.json`.
+Delete moves the file to `library/sfx/rejected/` and can be undone.
 
 ## Layout
 | path | what |
 |---|---|
 | `CLAUDE.md` | rules Claude follows (step gates, learning loop) |
 | `pipeline/` | playbook per step |
-| `engine/` | CLI (`python -m engine`), SFX ingest/review, looks search |
+| `engine/` | CLI (`python -m engine`), SFX ingest/search, looks search |
 | `brain/looks/` | 448 HyperFrames looks: cards (look / build / use-for / SFX pairing), raw docs + source, contact sheets |
 | `brain/docs/hyperframes/` | full HyperFrames documentation |
-| `brain/sfx/` | catalog (all), approved (the SFX brain), sources + licences |
+| `brain/sfx/` | catalog (every sound), analyses, sources + licences |
 | `brain/learning/` | preferences.md, edits.jsonl, sfx_decisions.jsonl |
 | `brain/plugins.md` | vetted tools and when to use them |
 | `templates/` | reusable video recipes |
@@ -53,8 +53,8 @@ The agent needs the `claude` command signed in (`claude`, then `/login`).
 ## What is not included
 No projects, footage or learned preferences: those start empty and fill up as you work.
 
-## Sounds
-4,230 sounds ship in `library/sfx/` (about 1.1 GB), all MIT, CC0 or CC BY 4.0. They start unreviewed: approve the ones you like in Studio,
-and only those are used in edits. Packs whose licence forbids re-sharing (Adobe, Ovani, Sonniss) are not included; `brain/sfx/sources.md` says where to get them.
+## Included sounds
+4,230 sounds ship in `library/sfx/` (about 1.1 GB), all MIT, CC0 or CC BY 4.0. All are ready to use.
+ Packs whose licence forbids re-sharing (Adobe, Ovani, Sonniss) are not included; `brain/sfx/sources.md` says where to get them.
 Add sounds with `python -m engine.sfx_ingest --source <label> --from <folder> --licence "<licence>"`.
 Third-party material: see `NOTICE.md`.

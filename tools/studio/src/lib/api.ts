@@ -30,7 +30,7 @@ export interface Overview {
   templates: string[];
 }
 export interface Look { slug: string; name: string; desc: string; category: string; kind: string; duration?: number; width?: number; height?: number; mood: string[]; energy?: string; tags: string[]; install: string; video?: string; has_sheet: boolean; mine?: boolean }
-export interface Sound { id: string; name: string; source: string; licence: string; category: string; tags?: string[]; description?: string; status: 'pending' | 'approved' | 'rejected'; notes?: string; rating?: number; analysis?: Record<string, number | string | boolean> }
+export interface Sound { id: string; name: string; source: string; licence: string; category: string; tags?: string[]; description?: string; status: 'approved' | 'rejected'; notes?: string; rating?: number; analysis?: Record<string, number | string | boolean> }
 
 export const STEP_LABEL: Record<StepStatus, string> = { locked: 'Locked', in_progress: 'In progress', awaiting_approval: 'Waiting for you', approved: 'Approved' };
 export const plural = (n: number, one: string, many = one + 's') => `${n.toLocaleString()} ${n === 1 ? one : many}`;

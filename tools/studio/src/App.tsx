@@ -34,7 +34,7 @@ export function App() {
     addEventListener('keydown', on); return () => removeEventListener('keydown', on);
   }, []);
   const o = ov.data;
-  const counts: Record<string, number | undefined> = { projects: o?.projects.length, looks: o?.looks.total, sounds: o?.sounds.status.pending, learning: o?.learning.rules };
+  const counts: Record<string, number | undefined> = { projects: o?.projects.length, looks: o?.looks.total, sounds: o?.sounds.status.approved, learning: o?.learning.rules };
   const running = o?.projects.flatMap((p) => p.steps.filter((s) => s.running).map((s) => ({ p, s }))) ?? [];
   const waiting = o?.projects.flatMap((p) => p.steps.filter((s) => s.status === 'awaiting_approval').map((s) => ({ p, s }))) ?? [];
   const page = route[0];

@@ -2,7 +2,7 @@
 
 The sources marked "yes" or "with credit" below ship in `library/sfx/`. The others are not included: get them yourself.
 Sounds you add stay local (gitignored).
-Status flow: inbox (pending) → review UI → approved (`brain/sfx/approved.json`) or rejected (`library/sfx/rejected/`).
+Every sound is ready to use. Deleted ones move to `library/sfx/rejected/`.
 
 | source label | what | licence | redistribute? | AI training? |
 |---|---|---|---|---|

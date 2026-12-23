@@ -17,7 +17,7 @@ References the user sent (TikTok, 576×1024, kept in ~/Downloads, not in the rep
   slow-motion, ~180-500 Hz on sub impacts. Little reverb — the opposite of the wet tonal Candy set (candy_analysis.md).
 - Risers end at their peak where the cut is; impacts land on the cut; slow motion is a pitch/tape drop with a dark tail.
 
-## The set: `engine/editor_fx.py` → source `editor-fx` (279 sounds, all pending review)
+## The set: `engine/editor_fx.py` → source `editor-fx` (279 sounds)
 All 279 are in category **MY** (user, 2026-12-17); the family stays in the tags. The category column below is the family's natural category.
 earshot parts (64 sounds × 3 seeds, `library/sfx/_sources/editor`) + DSP. Family → what it is:
 

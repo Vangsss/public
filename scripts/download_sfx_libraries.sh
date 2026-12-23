@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Download the free SFX starter set (official sources only) into library/downloads/<source>/,
-# stage audio into the review inbox (python -m engine.sfx_ingest), then delete the archives.
+# stage audio into the library (python -m engine.sfx_ingest), then delete the archives.
 set -u
 cd "$(dirname "$0")/.."
 D=library/downloads; mkdir -p $D

@@ -56,7 +56,7 @@ BRAIN = {
     "03-storyboard": "brain/looks (search: `.venv/bin/python -m engine.looks search \"<words>\"`), brain/looks/mine",
     "04-edit": "brain/looks + brain/looks/mine (captions: `engine.captions`), the hyperframes skills",
     "05-vfx": "brain/looks, the hyperframes skills, brain/plugins.md",
-    "06-sound": "brain/sfx/approved.json (approved sounds only, never rejected ones), brain/sfx/editor_analysis.md, earshot",
+    "06-sound": "the sound library (search: `.venv/bin/python -m engine.sfx search \"<words>\" --category <c>`; every hit is ready to use, never use files in library/sfx/rejected), brain/sfx/editor_analysis.md, earshot",
     "07-final": "the hyperframes skills (render), ffmpeg/ffprobe",
 }
 REVIEW_SCHEMA = {

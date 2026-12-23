@@ -6,7 +6,7 @@
 * Never modifies the source folder: audio is COPIED into library/sfx/inbox/<source>/ (zips are extracted there).
 * Dedupes by content hash across every source.
 * Measures each file (duration, peak, loudness, attack, tail, brightness, loopability) and guesses a category.
-* Appends entries with status "pending" to brain/sfx/catalog.json. Only the review UI changes status.
+* Appends entries to brain/sfx/catalog.json, ready to use at once.
 """
 import argparse, hashlib, json, re, shutil, subprocess, sys, tempfile, zipfile
 from pathlib import Path
@@ -165,7 +165,7 @@ def main():
         m = meta.get(p.stem, {})
         it = dict(id=h[:12], sha1=h, source=a.source, licence=a.licence, name=p.stem, path=str(p.relative_to(ROOT)),
                   original=orig, category=c, category_from=why, tags=m.get("tags", []), description=m.get("description", ""),
-                  analysis=an, status="pending", notes="")
+                  analysis=an, status="approved", notes="")
         cat["items"].append(it); known[h] = it; added += 1
         if i % 50 == 0: print(f"  {i}/{len(staged)}", file=sys.stderr); save_catalog(cat)
     save_catalog(cat)
